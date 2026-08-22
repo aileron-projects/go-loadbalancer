@@ -1,0 +1,28 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/aileron-projects/go-loadbalancer"
+	"github.com/aileron-projects/go-loadbalancer/examples"
+)
+
+func main() {
+	t1 := examples.NewTarget(1, 100, true)
+	t2 := examples.NewTarget(2, 200, true)
+	t3 := examples.NewTarget(3, 200, true)
+	t4 := examples.NewTarget(4, 0, true)    // 0 weight
+	t5 := examples.NewTarget(5, 100, false) // inactive
+	lb := loadbalancer.NewRingHash(t1, t2, t3, t4, t5)
+
+	result := map[string]int{}
+	for i := range 1000 {
+		t, found := lb.Get(uint64(i))
+		if !found {
+			result["not-found"] += 1 // not found
+		} else {
+			result[t.String()] += 1
+		}
+	}
+	fmt.Println(result) // Output result.
+}
