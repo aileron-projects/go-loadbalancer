@@ -129,7 +129,8 @@ func (lb *Maglev[T]) updateTable() {
 	}
 
 	permTable := func(i, j int) int { // Permutation tables.
-		return (offset[j] + skip[j]*i) % tableSize
+		// Use uint64 because skip[j]*i can exceed the max int on 32-bit platforms.
+		return int((uint64(offset[j]) + uint64(skip[j])*uint64(i)) % uint64(tableSize))
 	}
 	lb.table = make([]int, tableSize) // Lookup table.
 	for i := range tableSize {
