@@ -246,5 +246,5 @@ func ExampleMaglev() {
 
 	fmt.Println(count)
 	// Output:
-	// map[t1:209 t2:410 t3:581 total:1200]
+	// map[t1:200 t2:397 t3:603 total:1200]
 }

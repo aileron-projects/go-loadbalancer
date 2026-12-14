@@ -58,7 +58,7 @@ var maglevTargets = map[string]struct {
 	"2 targets, non-0 weight": {
 		key:   123,
 		found: true,
-		name:  "t1",
+		name:  "t0",
 		targets: []*MocTarget{
 			{name: "t0", id: 999000, weight: 1, active: true},
 			{name: "t1", id: 999111, weight: 2, active: true},

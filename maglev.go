@@ -6,6 +6,12 @@ import (
 	"sync"
 )
 
+// minTableSize is the minimum lookup table size of [Maglev].
+// It is a prime number used in the original Maglev paper.
+// The table size must not change when targets are added or removed.
+// Otherwise, most keys are mapped to different targets.
+const minTableSize = 65537
+
 // NewMaglev returns a new instance of maglev hash load balancer.
 // Targets can be added or removed after instantiation.
 // See the comments on [Maglev].
@@ -26,6 +32,11 @@ func NewMaglev[T Target](targets ...T) *Maglev[T] {
 // Target weights are evaluated only when the lookup table is rebuilt,
 // and cannot be updated dynamically.
 // Inactive targets are excluded from the table during reconstruction.
+//
+// The lookup table size is the smallest prime number that is greater than
+// or equal to max(65537, 2*sum of weights, minimum table size).
+// Keep the sum of weights less than 32768 so that the table size does not
+// change when targets are added or removed.
 //
 // Algorithm:
 //   - See references for the original Maglev hashing design.
@@ -52,6 +63,7 @@ func (lb *Maglev[T]) WithMaxRetry(i int) {
 
 // WithMinimumTableSize specifies minimum lookup table size.
 // The actual lookup table size will be adjusted based on the target weights.
+// Values less than 65537 have no effect because the table size is at least 65537.
 func (lb *Maglev[T]) WithMinimumTableSize(i int) {
 	lb.mu.Lock()
 	defer lb.mu.Unlock()
@@ -106,7 +118,7 @@ func (lb *Maglev[T]) updateTable() {
 		lb.table = nil
 		return
 	}
-	tableSize := genPrimeEuler(max(2*sumWeight, lb.size))
+	tableSize := nextPrime(max(minTableSize, 2*sumWeight, lb.size))
 
 	offset := make([]int, len(targets))
 	skip := make([]int, len(targets))
@@ -172,36 +184,16 @@ func (lb *Maglev[T]) Get(key uint64) (t T, found bool) {
 	return t, false
 }
 
-// genPrimeEuler returns a prime number greater than
-// the given min value using Euler's prime-generating polynomials.
-// The returned value is always greater than 3.
-//
-// See https://en.wikipedia.org/wiki/Lucky_numbers_of_Euler
-//   - x*x + x + 41
-//   - x*x - x + 41
-func genPrimeEuler(min int) int {
-	if min < 41 {
-		for _, p := range []int{3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37} {
-			if min <= p {
-				return p
-			}
+// nextPrime returns the smallest prime number
+// that is greater than or equal to the given min value.
+// The returned value is always greater than or equal to 3.
+// The smallest prime is used so that the lookup table does not become
+// larger than needed and the remainder of the table filling stays small.
+func nextPrime(min int) int {
+	for p := max(min, 3); ; p++ {
+		if isPrime(p) {
+			return p
 		}
-	}
-	var val int
-	i := -1
-	for {
-		i++
-		val = i*i + i + 41 // (i*i - i + 41)
-		if val >= min {
-			break
-		}
-	}
-	for {
-		if isPrime(val) {
-			return val
-		}
-		i++
-		val = i*i + i + 41 // Equal to i*i - i + 41
 	}
 }
 
