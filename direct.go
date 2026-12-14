@@ -2,6 +2,7 @@ package loadbalancer
 
 import (
 	"math"
+	"slices"
 	"sync"
 )
 
@@ -75,11 +76,11 @@ func (lb *DirectHash[T]) WithMaxRetry(i int) {
 	lb.maxRetry = max(0, i)
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *DirectHash[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.
@@ -167,11 +168,11 @@ type DirectHashW[T Target] struct {
 	targets []T
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *DirectHashW[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.
@@ -206,23 +207,24 @@ func (lb *DirectHashW[T]) Get(key uint64) (t T, found bool) {
 		return t, false
 	}
 
-	maxScore := -float64(math.MaxUint64)
-	index := 0 // Target index of max score.
+	maxScore := math.Inf(-1)
+	index := -1 // Target index of max score.
 	for i, tt := range lb.targets {
 		w := tt.Weight()
 		if !tt.Active() || w <= 0 {
 			continue
 		}
-		found = true
 		key = mix64(key)
-		score := float64(w) / -math.Log(float64(key)/math.MaxUint64)
+		// Use Abs instead of negation because -math.Log(1) is -0
+		// and w/-0 becomes -Inf. The score must be +Inf in that case.
+		score := float64(w) / math.Abs(math.Log(float64(key)/math.MaxUint64))
 		if score > maxScore {
 			maxScore = score
 			index = i
 		}
 	}
 
-	if !found {
+	if index < 0 {
 		return t, false
 	}
 	return lb.targets[index], true

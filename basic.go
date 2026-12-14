@@ -59,11 +59,11 @@ type BasicRoundRobin[T Target] struct {
 	curWeight uint16 // curWeight is the remaining weight.
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *BasicRoundRobin[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.
@@ -116,7 +116,7 @@ func (lb *BasicRoundRobin[T]) Get(_ uint64) (t T, found bool) {
 	i := lb.curIndex
 	for range n + 1 {
 		tt := lb.targets[i]
-		if !tt.Active() || lb.curWeight == 0 {
+		if !tt.Active() || tt.Weight() == 0 || lb.curWeight == 0 {
 			if i++; i >= n {
 				i = 0
 			}

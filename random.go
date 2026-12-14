@@ -75,11 +75,11 @@ func (lb *Random[T]) WithMaxRetry(i int) {
 	lb.maxRetry = max(0, i)
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *Random[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.
@@ -164,11 +164,11 @@ type RandomW[T Target] struct {
 	targets []T
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *RandomW[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.
@@ -194,8 +194,8 @@ func (lb *RandomW[T]) Remove(id uint64) {
 
 // Get returns a target.
 func (lb *RandomW[T]) Get(_ uint64) (t T, found bool) {
-	lb.mu.Lock()
-	defer lb.mu.Unlock()
+	lb.mu.RLock()
+	defer lb.mu.RUnlock()
 	n := len(lb.targets)
 	if n == 0 {
 		return t, false

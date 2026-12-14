@@ -265,4 +265,18 @@ func TestBasicRoundRobin_Get(t *testing.T) {
 			tester.AssertDeepEqual(t, tc.names, history)
 		})
 	}
+
+	t.Run("weight changed to 0", func(t *testing.T) {
+		t0 := &MocTarget{name: "t0", id: 0, weight: 2, active: true}
+		t1 := &MocTarget{name: "t1", id: 1, weight: 2, active: true}
+		lb := loadbalancer.NewBasicRoundRobin(t0, t1)
+		tt, _ := lb.Get(0)
+		tester.AssertEqual(t, "t0", tt.name)
+		t0.weight = 0 // t0 still has remaining weight in the load balancer.
+		for range 3 {
+			tt, found := lb.Get(0)
+			tester.AssertEqual(t, true, found)
+			tester.AssertEqual(t, "t1", tt.name)
+		}
+	})
 }

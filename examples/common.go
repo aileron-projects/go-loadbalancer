@@ -50,7 +50,7 @@ type Target struct {
 }
 
 func (t *Target) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("target: " + strconv.FormatUint(t.id, 10)))
+	_, _ = w.Write([]byte("target: " + strconv.FormatUint(t.id, 10)))
 }
 
 func (t *Target) String() string {

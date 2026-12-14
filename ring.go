@@ -76,11 +76,11 @@ type RingHash[T Target] struct {
 	ring    [][2]uint64
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *RingHash[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.
@@ -139,8 +139,8 @@ func (lb *RingHash[T]) updateTable() {
 
 // Get returns a target.
 func (lb *RingHash[T]) Get(key uint64) (t T, found bool) {
-	lb.mu.Lock()
-	defer lb.mu.Unlock()
+	lb.mu.RLock()
+	defer lb.mu.RUnlock()
 	if len(lb.ring) == 0 {
 		return t, false
 	}

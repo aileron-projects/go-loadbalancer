@@ -267,6 +267,17 @@ var directWTargets = map[string]struct {
 			{name: "t1", id: 999111, weight: 1, active: true},
 		},
 	},
+	// mix64(0x31628af67b2131ab) == MaxUint64.
+	// The uniform value becomes 1.0 for t1 (the first active target) and its score must be +Inf, not -Inf.
+	"max hash value": {
+		key:   0x31628af67b2131ab,
+		found: true,
+		name:  "t1",
+		targets: []*MocTarget{
+			{name: "t0", id: 2, weight: 1, active: false},
+			{name: "t1", id: 1, weight: 1, active: true},
+		},
+	},
 }
 
 func TestDirectHashW_Get(t *testing.T) {

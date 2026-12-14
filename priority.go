@@ -1,6 +1,9 @@
 package loadbalancer
 
-import "sync"
+import (
+	"slices"
+	"sync"
+)
 
 // NewPriority returns a new instance of priority-based load balancer.
 // Targets can be added or removed after instantiation.
@@ -48,14 +51,14 @@ func NewPriority[T Target](targets ...T) *Priority[T] {
 type Priority[T Target] struct {
 	mu      sync.RWMutex
 	targets []T
-	prevIdx int // prevIdx is the target's index chosen at the previous Get.
+	nextIdx int // nextIdx is the index where the next Get starts searching.
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *Priority[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.
@@ -86,14 +89,16 @@ func (lb *Priority[T]) Get(_ uint64) (t T, found bool) {
 	lb.mu.Lock()
 	defer lb.mu.Unlock()
 
+	n := len(lb.targets)
 	maxWeight := uint16(0)
-	idx := lb.prevIdx
-	for range len(lb.targets) {
-		idx += 1
-		if idx > len(lb.targets)-1 {
+	idx := lb.nextIdx
+	next := 0
+	for range n {
+		if idx >= n {
 			idx = 0
 		}
 		target := lb.targets[idx]
+		idx++
 		w := target.Weight()
 		if !target.Active() || w == 0 {
 			continue
@@ -102,8 +107,11 @@ func (lb *Priority[T]) Get(_ uint64) (t T, found bool) {
 		if w > maxWeight {
 			maxWeight = w
 			t = target
-			lb.prevIdx = idx
+			next = idx // idx already points to the next of the target.
 		}
+	}
+	if found {
+		lb.nextIdx = next
 	}
 	return t, found
 }

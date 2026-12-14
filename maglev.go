@@ -59,11 +59,11 @@ func (lb *Maglev[T]) WithMinimumTableSize(i int) {
 	lb.updateTable()
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *Maglev[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.

@@ -121,6 +121,17 @@ var rendezvousTargets = map[string]struct {
 			{name: "t1", id: 999111, weight: 1, active: true},
 		},
 	},
+	// mix64(0x31628af67b2131ab) == MaxUint64.
+	// The uniform value becomes 1.0 for t1 (key*ID == key) and its score must be +Inf, not -Inf.
+	"max hash value": {
+		key:   0x31628af67b2131ab,
+		found: true,
+		name:  "t1",
+		targets: []*MocTarget{
+			{name: "t0", id: 2, weight: 1, active: false},
+			{name: "t1", id: 1, weight: 1, active: true},
+		},
+	},
 }
 
 func TestRendezvousHash_Get(t *testing.T) {
@@ -174,12 +185,12 @@ func TestRendezvousHash_Remove(t *testing.T) {
 		t0 := &MocTarget{name: "t0", id: 999000, weight: 1, active: true}
 		t1 := &MocTarget{name: "t1", id: 999111, weight: 2, active: true}
 		t2 := &MocTarget{name: "t2", id: 999222, weight: 3, active: true}
-		lb := loadbalancer.NewRingHash(t0, t1, t2)
-		tt, found := lb.Get(12345678)
+		lb := loadbalancer.NewRendezvousHash(t0, t1, t2)
+		tt, found := lb.Get(12345680)
 		tester.AssertEqual(t, true, found)
 		tester.AssertEqual(t, "t2", tt.name)
 		lb.Remove(999222)
-		tt, found = lb.Get(12345678)
+		tt, found = lb.Get(12345680)
 		tester.AssertEqual(t, true, found)
 		tester.AssertEqual(t, "t1", tt.name)
 	})

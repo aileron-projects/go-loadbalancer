@@ -189,7 +189,7 @@ func TestMaglev_Remove(t *testing.T) {
 		t0 := &MocTarget{name: "t0", id: 999000, weight: 1, active: true}
 		t1 := &MocTarget{name: "t1", id: 999111, weight: 2, active: true}
 		t2 := &MocTarget{name: "t2", id: 999222, weight: 3, active: true}
-		lb := loadbalancer.NewRingHash(t0, t1, t2)
+		lb := loadbalancer.NewMaglev(t0, t1, t2)
 		tt, found := lb.Get(123456)
 		tester.AssertEqual(t, true, found)
 		tester.AssertEqual(t, "t2", tt.name)

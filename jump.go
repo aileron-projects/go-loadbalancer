@@ -1,6 +1,9 @@
 package loadbalancer
 
-import "sync"
+import (
+	"slices"
+	"sync"
+)
 
 // NewJumpHash returns a new instance of jump hash load balancer.
 // Targets can be added or removed after instantiation.
@@ -66,11 +69,11 @@ func (lb *JumpHash[T]) WithMaxRetry(i int) {
 	lb.maxRetry = max(0, i)
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *JumpHash[T]) Targets() []T {
 	lb.mu.RLock()
 	defer lb.mu.RUnlock()
-	return lb.targets
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.

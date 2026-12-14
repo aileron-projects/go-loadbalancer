@@ -106,7 +106,7 @@ func TestPriority_Get(t *testing.T) {
 	t.Parallel()
 	for name, tc := range priTargets {
 		t.Run(name, func(t *testing.T) {
-			lb := loadbalancer.NewRoundRobin(tc.targets...)
+			lb := loadbalancer.NewPriority(tc.targets...)
 			tt, found := lb.Get(0)
 			tester.AssertEqual(t, tc.found, found)
 			if !tc.found {
@@ -115,6 +115,23 @@ func TestPriority_Get(t *testing.T) {
 			tester.AssertEqual(t, tc.name, tt.name)
 		})
 	}
+
+	t.Run("same max weight targets are selected in round-robin order", func(t *testing.T) {
+		t0 := &MocTarget{name: "t0", id: 0, weight: 2, active: true}
+		t1 := &MocTarget{name: "t1", id: 1, weight: 1, active: true}
+		t2 := &MocTarget{name: "t2", id: 2, weight: 2, active: true}
+		t3 := &MocTarget{name: "t3", id: 3, weight: 2, active: true}
+		lb := loadbalancer.NewPriority(t0, t1, t2, t3)
+		// The 4th Get checks wrapping around to the first target.
+		want := []string{"t0", "t2", "t3", "t0"}
+		history := []string{}
+		for range want {
+			tt, found := lb.Get(0)
+			tester.AssertEqual(t, true, found)
+			history = append(history, tt.name)
+		}
+		tester.AssertDeepEqual(t, want, history)
+	})
 }
 
 func TestPriority_Remove(t *testing.T) {

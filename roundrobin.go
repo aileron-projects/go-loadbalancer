@@ -69,11 +69,11 @@ type RoundRobin[T Target] struct {
 	weights []float64
 }
 
-// Targets returns registered targets.
+// Targets returns a copy of registered targets.
 func (lb *RoundRobin[T]) Targets() []T {
-	lb.mu.Lock()
-	defer lb.mu.Unlock()
-	return lb.targets
+	lb.mu.RLock()
+	defer lb.mu.RUnlock()
+	return slices.Clone(lb.targets)
 }
 
 // Add adds targets.
