@@ -15,8 +15,8 @@ func NewRendezvousHash[T Target](targets ...T) *RendezvousHash[T] {
 	return lb
 }
 
-// RendezvousHash is a load balancer that use rendezvous-hash algorithm.
-// Rendezvous Hashing also known as Highest Random Weight (HRW).
+// RendezvousHash is a load balancer that uses rendezvous-hash algorithm.
+// Rendezvous hashing is also known as Highest Random Weight (HRW) hashing.
 // The load balancer considers both active status and weight of targets.
 // For n targets, computational complexity is O(n).
 //

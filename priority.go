@@ -12,12 +12,12 @@ func NewPriority[T Target](targets ...T) *Priority[T] {
 }
 
 // Priority is a load balancer that uses a priority-based algorithm.
-// It is very simple algorithm that select a target with maximum
-// priority, or maximum weight.
+// It is a very simple algorithm that selects a target with the maximum
+// priority, or the maximum weight.
 // The load balancer considers both active status and weight of targets.
 // For n targets, computational complexity is O(n).
-// Note that the actual algorithm is improved to load balance the targets
-// with same weights which is the maximimum among targets using round-robin.
+// Note that the actual algorithm is improved to load balance, using round-robin,
+// the targets that share the maximum weight.
 //
 // Algorithm:
 //
@@ -28,14 +28,14 @@ func NewPriority[T Target](targets ...T) *Priority[T] {
 //	  maxWeight <-- 0
 //	  index <-- -1
 //	  for i range {T0 ... Tn-1}:
-//	    if CWi > maxWeight:
-//	      maxWeight <-- CWi
+//	    if Wi > maxWeight:
+//	      maxWeight <-- Wi
 //	      index <-- i
 //	  return T[index]
 //
 //
 //	              Select the target with max weight.
-//	              First found one is selected if same weight targets exist.
+//	              Targets with the same weight are selected in round-robin order.
 //	                            ↓
 //	┌─────────────┬────────┬────────┬────────┬────────┬────────┬────────┬────────┐
 //	│ Target T[i] │   T0   │   T1   │   T2   │   T3   │   T4   │  ....  │  Tn-1  │

@@ -17,15 +17,15 @@ var (
 // Target is the interface for load balance targets.
 type Target interface {
 	// ID returns the identifier of the target.
-	// Hash-based loadbalancers use the IDs.
+	// Hash-based load balancers use the IDs.
 	// ID must be safe for concurrent call.
 	ID() uint64
-	// Active returns if the target is active or not.
-	// It depends on loadbalancers if the returned value is used or not.
+	// Active reports whether the target is active or not.
+	// Whether the returned value is used depends on the load balancer.
 	// Active must be safe for concurrent call.
 	Active() bool
 	// Weight returns the target's weight, or priority.
-	// It depends on loadbalancers if the returned value is used or not.
+	// Whether the returned value is used depends on the load balancer.
 	// Weight must be safe for concurrent call.
 	Weight() uint16
 }
@@ -42,8 +42,8 @@ type LoadBalancer[T Target] interface {
 	// Remove is safe for concurrent call.
 	Remove(id uint64)
 	// Get returns a target.
-	// hint should be given if the loadbalancer requires it.
-	// Get is safe to concurrent call.
+	// hint should be given if the load balancer requires it.
+	// Get is safe for concurrent call.
 	Get(hint uint64) (t T, found bool)
 }
 

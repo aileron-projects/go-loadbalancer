@@ -60,7 +60,7 @@ func NewRoundRobin[T Target](targets ...T) *RoundRobin[T] {
 type RoundRobin[T Target] struct {
 	mu      sync.RWMutex
 	targets []T
-	// weights is the list of current weight.
+	// weights is the list of current weights.
 	weights []float64
 }
 

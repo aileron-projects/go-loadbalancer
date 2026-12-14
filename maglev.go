@@ -51,7 +51,7 @@ func (lb *Maglev[T]) WithMaxRetry(i int) {
 }
 
 // WithMinimumTableSize specifies minimum lookup table size.
-// The actual lookup table size wil be adjusted based on the target weights.
+// The actual lookup table size will be adjusted based on the target weights.
 func (lb *Maglev[T]) WithMinimumTableSize(i int) {
 	lb.mu.Lock()
 	defer lb.mu.Unlock()
@@ -78,7 +78,7 @@ func (lb *Maglev[T]) Add(targets ...T) {
 }
 
 // Remove removes targets with the given id.
-// lb.Update is internally called after removing the target.
+// The lookup table is rebuilt after removing the target.
 func (lb *Maglev[T]) Remove(id uint64) {
 	lb.mu.Lock()
 	defer lb.mu.Unlock()
@@ -124,7 +124,7 @@ func (lb *Maglev[T]) updateTable() {
 		lb.table[i] = -1 // Initialize with -1 as non-filled marker.
 	}
 
-	// Fill the lookup table with considering target weights.
+	// Fill the lookup table considering target weights.
 	indexes := make([]int, len(targets))
 	total := 0
 loop:
@@ -172,9 +172,9 @@ func (lb *Maglev[T]) Get(key uint64) (t T, found bool) {
 	return t, false
 }
 
-// genPrimeEuler returns a prime number grater than
-// the given min value using euler's formula.
-// genPrimeEuler returns a prime value grater than 3.
+// genPrimeEuler returns a prime number greater than
+// the given min value using Euler's prime-generating polynomials.
+// The returned value is always greater than 3.
 //
 // See https://en.wikipedia.org/wiki/Lucky_numbers_of_Euler
 //   - x*x + x + 41
@@ -205,8 +205,8 @@ func genPrimeEuler(min int) int {
 	}
 }
 
-// isPrime returns if the given number is
-// a prime number of not.
+// isPrime reports whether the given number is
+// a prime number or not.
 func isPrime(n int) bool {
 	switch {
 	case n <= 1:

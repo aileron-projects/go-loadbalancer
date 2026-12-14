@@ -55,7 +55,7 @@ All load balancers share the same [LoadBalancer](https://pkg.go.dev/github.com/a
 so switching the algorithm only requires changing the constructor.
 
 The argument of `Get(hint uint64)` is a hint for hash-based load balancers
-(e.g. a hash of the client IP or session ID). Non hash-based load balancers ignore it.
+(e.g. a hash of the client IP or session ID). Non-hash-based load balancers ignore it.
 
 ```go
 lb := loadbalancer.NewMaglev(t1, t2, t3)
@@ -74,8 +74,8 @@ For use with `httputil.ReverseProxy`, see [examples/roundrobin-proxy/](./example
 | `NewBasicRoundRobin`   | Round robin                     |  Yes   |     No     |     -      |    O(1)    |
 | `NewRoundRobin`        | Smooth weighted round robin     |  Yes   |     No     |     -      |    O(n)    |
 | `NewRendezvousHash`    | Rendezvous hash (HRW)           |  Yes   |    Yes     |    Yes     |    O(n)    |
-| `NewJumpHash`          | Jump consistent hash            |   No   |    Yes     |    Yes     |    O(1)    |
-| `NewDirectHash`        | Direct hash (modulo)            |  Yes   |    Yes     |     No     |    O(1)    |
+| `NewJumpHash`          | Jump consistent hash            |   No   |    Yes     |    Yes     | O(log(n))  |
+| `NewDirectHash`        | Direct hash (modulo)            |   No   |    Yes     |     No     |    O(1)    |
 | `NewDirectHashW`       | Weighted direct hash            |  Yes   |    Yes     |     No     |    O(n)    |
 | `NewRingHash`          | Ring hash                       |  Yes   |    Yes     |    Yes     | O(log(n))  |
 | `NewMaglev`            | Maglev hash                     |  Yes   |    Yes     |    Yes     |    O(1)    |

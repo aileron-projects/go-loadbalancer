@@ -18,9 +18,9 @@ func NewRingHash[T Target](targets ...T) *RingHash[T] {
 // RingHash is a load balancer that uses a ring-hash algorithm.
 // For n targets, computational complexity is O(log(n)).
 // This complexity is derived from the binary search used in the algorithm.
-// Note that the load balancer may return false even active and
-// non-zero weight targets are exist.
-// The internal virtual ring is updated when [RingHash.Update] is called.
+// Note that the load balancer may return false even if active and
+// non-zero weight targets exist.
+// The internal virtual ring is rebuilt when targets are added or removed.
 // Target weights are evaluated at the time of updating the virtual ring
 // and cannot be updated dynamically.
 //
@@ -95,7 +95,7 @@ func (lb *RingHash[T]) Add(targets ...T) {
 }
 
 // Remove removes targets with the given id.
-// lb.Update is internally called after removing the target.
+// The virtual ring is rebuilt after removing the target.
 func (lb *RingHash[T]) Remove(id uint64) {
 	lb.mu.Lock()
 	defer lb.mu.Unlock()
@@ -151,7 +151,7 @@ func (lb *RingHash[T]) Get(key uint64) (t T, found bool) {
 		return lb.ring[i][0] >= key
 	})
 
-	for range min(10*len(lb.targets), n) { // No reason to the min value.
+	for range min(10*len(lb.targets), n) { // Try at most 10 times the number of targets, bounded by the ring size.
 		if index >= n {
 			index = 0
 		}

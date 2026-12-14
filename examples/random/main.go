@@ -9,8 +9,8 @@ import (
 
 func main() {
 	t1 := examples.NewTarget(1, 1, true)
-	t2 := examples.NewTarget(2, 2, true)  // highest weight
-	t3 := examples.NewTarget(3, 2, true)  // highest weight
+	t2 := examples.NewTarget(2, 2, true)
+	t3 := examples.NewTarget(3, 2, true)
 	t4 := examples.NewTarget(4, 0, true)  // 0 weight
 	t5 := examples.NewTarget(5, 1, false) // inactive
 	lb := loadbalancer.NewRandom(t1, t2, t3, t4, t5)

@@ -29,8 +29,8 @@ func NewRandomW[T Target](targets ...T) *RandomW[T] {
 // For n targets, computational complexity is O(1).
 // But it tries MaxRetry+1 times at most until it finds an active
 // and non-zero weight target.
-// Note that the load balancer may return false even active and
-// non-zero weight targets are exist.
+// Note that the load balancer may return false even if active and
+// non-zero weight targets exist.
 // Weighted random load balancer is available with [NewRandomW].
 //
 // Algorithm:

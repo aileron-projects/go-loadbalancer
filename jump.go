@@ -12,7 +12,7 @@ func NewJumpHash[T Target](targets ...T) *JumpHash[T] {
 }
 
 // JumpHash is the load balancer that uses jump hash algorithm.
-// For n targets, computational complexity is O(1).
+// For n targets, computational complexity is O(log(n)).
 // However, it attempts up to MaxRetry+1 times to find an active
 // target with non-zero weight.
 // Note that the load balancer may return false even if active targets
@@ -116,7 +116,7 @@ func (lb *JumpHash[T]) Get(key uint64) (t T, found bool) {
 }
 
 // jumpConsistentHash implements jump consistent hash.
-// It returns a value of (0, num).
+// It returns a value in [0, num).
 func jumpConsistentHash(key uint64, num int) int {
 	b := -1 // b is less than num.
 	j := 0  // j is less than num.
