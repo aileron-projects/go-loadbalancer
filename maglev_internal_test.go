@@ -6,7 +6,7 @@ import (
 	"github.com/aileron-projects/go-tester"
 )
 
-func TestGenPrimeEuler(t *testing.T) {
+func TestNextPrime(t *testing.T) {
 	t.Parallel()
 
 	testCases := map[string]struct {
@@ -21,14 +21,14 @@ func TestGenPrimeEuler(t *testing.T) {
 		"case06": {38, 41},
 		"case07": {41, 41},
 		"case08": {42, 43},
-		"case09": {1680, 1847},
+		"case09": {1680, 1693},
+		"case10": {2000, 2003},
 	}
 
 	for name, tc := range testCases {
 		t.Run(name, func(t *testing.T) {
-			prime := genPrimeEuler(tc.min)
+			prime := nextPrime(tc.min)
 			tester.AssertEqual(t, tc.want, prime)
-
 		})
 	}
 }
