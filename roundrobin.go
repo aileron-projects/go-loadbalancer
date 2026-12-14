@@ -1,6 +1,7 @@
 package loadbalancer
 
 import (
+	"math"
 	"slices"
 	"sync"
 )
@@ -28,14 +29,18 @@ func NewRoundRobin[T Target](targets ...T) *RoundRobin[T] {
 //
 //	function Get():
 //	  sumWeight <-- 0
-//	  maxWeight <-- 0
+//	  maxWeight <-- -∞
 //	  index <-- -1
 //	  for i range {T0 ... Tn-1}:
+//	    if Ti is inactive or Wi == 0:
+//	      continue
 //	    sumWeight <-- sumWeight + Wi
 //	    CWi <-- CWi + Wi
 //	    if CWi > maxWeight:
 //	      maxWeight <-- CWi
 //	      index <-- i
+//	  if index == -1:
+//	    return not found
 //	  CW[index] = CW[index] - sumWeight
 //	  return T[index]
 //
@@ -106,14 +111,13 @@ func (lb *RoundRobin[T]) Get(_ uint64) (t T, found bool) {
 	}
 
 	sumWeight := float64(0)
-	maxWeight := float64(0)
-	index := 0
+	maxWeight := math.Inf(-1)
+	index := -1
 	for i, target := range lb.targets {
 		w := float64(target.Weight())
 		if !target.Active() || w == 0 {
 			continue
 		}
-		found = true
 		sumWeight += w
 		lb.weights[i] += w
 		if lb.weights[i] > maxWeight {
@@ -122,7 +126,7 @@ func (lb *RoundRobin[T]) Get(_ uint64) (t T, found bool) {
 		}
 	}
 
-	if !found {
+	if index < 0 {
 		return t, false
 	}
 	lb.weights[index] -= sumWeight

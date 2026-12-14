@@ -122,12 +122,47 @@ func TestRoundRobin_Get(t *testing.T) {
 			tester.AssertDeepEqual(t, tc.names, history)
 		})
 	}
+
+	// getN calls Get n times and returns the names of returned targets.
+	getN := func(t *testing.T, lb *loadbalancer.RoundRobin[*MocTarget], n int) []string {
+		t.Helper()
+		history := []string{}
+		for range n {
+			tt, found := lb.Get(0)
+			tester.AssertEqual(t, true, found)
+			history = append(history, tt.name)
+		}
+		return history
+	}
+
+	// Current weights become [-1 -1 2] after getting t0 and t1.
+	// t2 holds a positive current weight in the following cases.
+	t.Run("inactivated target with positive current weight", func(t *testing.T) {
+		t0 := &MocTarget{name: "t0", id: 0, weight: 1, active: true}
+		t1 := &MocTarget{name: "t1", id: 1, weight: 1, active: true}
+		t2 := &MocTarget{name: "t2", id: 2, weight: 1, active: true}
+		lb := loadbalancer.NewRoundRobin(t0, t1, t2)
+		tester.AssertDeepEqual(t, []string{"t0", "t1"}, getN(t, lb, 2))
+		t0.active = false
+		t2.active = false
+		tester.AssertDeepEqual(t, []string{"t1", "t1", "t1"}, getN(t, lb, 3))
+	})
+	t.Run("zero weighted target with positive current weight", func(t *testing.T) {
+		t0 := &MocTarget{name: "t0", id: 0, weight: 1, active: true}
+		t1 := &MocTarget{name: "t1", id: 1, weight: 1, active: true}
+		t2 := &MocTarget{name: "t2", id: 2, weight: 1, active: true}
+		lb := loadbalancer.NewRoundRobin(t0, t1, t2)
+		tester.AssertDeepEqual(t, []string{"t0", "t1"}, getN(t, lb, 2))
+		t0.weight = 0
+		t2.weight = 0
+		tester.AssertDeepEqual(t, []string{"t1", "t1", "t1"}, getN(t, lb, 3))
+	})
 }
 
 func TestRoundRobin_Remove(t *testing.T) {
 	t.Parallel()
 	testRemove(t, func() loadbalancer.LoadBalancer[*MocTarget] {
-		return loadbalancer.NewRendezvousHash[*MocTarget]()
+		return loadbalancer.NewRoundRobin[*MocTarget]()
 	})
 	t.Run("remove first", func(t *testing.T) {
 		t0 := &MocTarget{name: "t0", id: 0, weight: 3, active: true}

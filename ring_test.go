@@ -142,7 +142,7 @@ func TestRingHash_Get(t *testing.T) {
 func TestRingHash_Remove(t *testing.T) {
 	t.Parallel()
 	testRemove(t, func() loadbalancer.LoadBalancer[*MocTarget] {
-		return loadbalancer.NewRendezvousHash[*MocTarget]()
+		return loadbalancer.NewRingHash[*MocTarget]()
 	})
 	t.Run("remove first", func(t *testing.T) {
 		t0 := &MocTarget{name: "t0", id: 999000, weight: 3, active: true}
