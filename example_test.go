@@ -91,7 +91,7 @@ func ExampleRendezvousHash() {
 
 	fmt.Println(count)
 	// Output:
-	// map[t1:201 t2:387 t3:612 total:1200]
+	// map[t1:203 t2:394 t3:603 total:1200]
 }
 
 func ExampleRandom() {

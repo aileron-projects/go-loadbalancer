@@ -30,7 +30,7 @@ func NewRendezvousHash[T Target](targets ...T) *RendezvousHash[T] {
 //	  maxScore <-- 0
 //	  target <-- nil
 //	  for i range {T0 ... Tn-1}:
-//	    score <-- Wi / -log( Hash(key*IDi) / MaxUint64 )
+//	    score <-- Wi / -log( Hash(key XOR Hash(IDi)) / MaxUint64 )
 //	    if score > maxScore:
 //	      maxScore <-- score
 //	      target <-- Ti
@@ -108,7 +108,10 @@ func (lb *RendezvousHash[T]) Get(key uint64) (t T, found bool) {
 		if !target.Active() || w == 0 {
 			continue
 		}
-		uniform := float64(mix64(key*target.ID())) / math.MaxUint64
+		// Combine the key and the ID with XOR, not multiplication.
+		// Multiplication makes the score constant for ID=0 or key=0,
+		// and causes collisions of keys for even IDs.
+		uniform := float64(mix64(key^mix64(target.ID()))) / math.MaxUint64
 		// Use Abs instead of negation because -math.Log(1) is -0
 		// and w/-0 becomes -Inf. The score must be +Inf in that case.
 		score := w / math.Abs(math.Log(uniform))
