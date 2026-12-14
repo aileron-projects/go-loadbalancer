@@ -67,7 +67,7 @@ var rendezvousTargets = map[string]struct {
 	"2 targets, equal weight": {
 		key:   123,
 		found: true,
-		name:  "t0",
+		name:  "t1",
 		targets: []*MocTarget{
 			{name: "t0", id: 999000, weight: 2, active: true},
 			{name: "t1", id: 999111, weight: 2, active: true},
@@ -76,7 +76,7 @@ var rendezvousTargets = map[string]struct {
 	"3 targets, key12345": {
 		key:   12345,
 		found: true,
-		name:  "t0",
+		name:  "t1",
 		targets: []*MocTarget{
 			{name: "t0", id: 999000, weight: 3, active: true},
 			{name: "t1", id: 999111, weight: 2, active: true},
@@ -86,7 +86,7 @@ var rendezvousTargets = map[string]struct {
 	"3 targets, key1234567": {
 		key:   1234567,
 		found: true,
-		name:  "t2",
+		name:  "t0",
 		targets: []*MocTarget{
 			{name: "t0", id: 999000, weight: 3, active: true},
 			{name: "t1", id: 999111, weight: 2, active: true},
@@ -96,7 +96,7 @@ var rendezvousTargets = map[string]struct {
 	"3 targets, contains inactive": {
 		key:   12345,
 		found: true,
-		name:  "t0",
+		name:  "t1",
 		targets: []*MocTarget{
 			{name: "t0", id: 999000, weight: 1, active: true},
 			{name: "t1", id: 999111, weight: 2, active: true},
@@ -121,10 +121,10 @@ var rendezvousTargets = map[string]struct {
 			{name: "t1", id: 999111, weight: 1, active: true},
 		},
 	},
-	// mix64(0x31628af67b2131ab) == MaxUint64.
-	// The uniform value becomes 1.0 for t1 (key*ID == key) and its score must be +Inf, not -Inf.
+	// mix64(0xa068a71af2236d6a ^ mix64(1)) == MaxUint64.
+	// The uniform value becomes 1.0 for t1 (ID=1) and its score must be +Inf, not -Inf.
 	"max hash value": {
-		key:   0x31628af67b2131ab,
+		key:   0xa068a71af2236d6a,
 		found: true,
 		name:  "t1",
 		targets: []*MocTarget{
@@ -160,11 +160,11 @@ func TestRendezvousHash_Remove(t *testing.T) {
 		t1 := &MocTarget{name: "t1", id: 999111, weight: 2, active: true}
 		t2 := &MocTarget{name: "t2", id: 999222, weight: 1, active: true}
 		lb := loadbalancer.NewRendezvousHash(t0, t1, t2)
-		tt, found := lb.Get(12345)
+		tt, found := lb.Get(12347)
 		tester.AssertEqual(t, true, found)
 		tester.AssertEqual(t, "t0", tt.name)
 		lb.Remove(999000)
-		tt, found = lb.Get(12345)
+		tt, found = lb.Get(12347)
 		tester.AssertEqual(t, true, found)
 		tester.AssertEqual(t, "t1", tt.name)
 	})
@@ -186,11 +186,11 @@ func TestRendezvousHash_Remove(t *testing.T) {
 		t1 := &MocTarget{name: "t1", id: 999111, weight: 2, active: true}
 		t2 := &MocTarget{name: "t2", id: 999222, weight: 3, active: true}
 		lb := loadbalancer.NewRendezvousHash(t0, t1, t2)
-		tt, found := lb.Get(12345680)
+		tt, found := lb.Get(12345)
 		tester.AssertEqual(t, true, found)
 		tester.AssertEqual(t, "t2", tt.name)
 		lb.Remove(999222)
-		tt, found = lb.Get(12345680)
+		tt, found = lb.Get(12345)
 		tester.AssertEqual(t, true, found)
 		tester.AssertEqual(t, "t1", tt.name)
 	})
